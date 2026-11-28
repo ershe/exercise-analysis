@@ -21,5 +21,29 @@ export default defineConfig({
   },
   build: {
     chunkSizeWarningLimit: 1500,
+    rolldownOptions: {
+      output: {
+        codeSplitting: {
+          groups: [
+            {
+              name: 'react-vendor',
+              test: /node_modules[\\/](react|react-dom)[\\/]/,
+            },
+            {
+              name: 'echarts-vendor',
+              test: /node_modules[\\/](echarts|echarts-for-react|zrender)[\\/]/,
+            },
+            {
+              name: 'recharts-vendor',
+              test: /node_modules[\\/](recharts|d3-.*|victory-vendor)[\\/]/,
+            },
+            {
+              name: 'ui-vendor',
+              test: /node_modules[\\/](lucide-react|@radix-ui|class-variance-authority|clsx|tailwind-merge)[\\/]/,
+            },
+          ],
+        },
+      },
+    },
   },
 })
