@@ -21,12 +21,8 @@ export function ExerciseDistributionChart({ records }: Props) {
 
     const sorted = Array.from(totals.entries()).sort((a, b) => b[1] - a[1])
     const top10 = sorted.slice(0, 10)
-    const otherSum = sorted.slice(10).reduce((acc, [, v]) => acc + v, 0)
 
     const data = top10.map(([name, value]) => ({ name, value: Math.round(value) }))
-    if (otherSum > 0) {
-      data.push({ name: 'Other Exercises', value: Math.round(otherSum) })
-    }
 
     return {
       tooltip: {
@@ -68,7 +64,7 @@ export function ExerciseDistributionChart({ records }: Props) {
         <div>
           <CardTitle>Top Exercises Breakdown</CardTitle>
           <CardDescription>
-            Share of total {metric === 'sets' ? 'sets' : 'volume'} across top 10 movements
+            Distribution of {metric === 'sets' ? 'sets' : 'volume'} among your top 10 exercises
           </CardDescription>
         </div>
         <div className="flex gap-1.5">

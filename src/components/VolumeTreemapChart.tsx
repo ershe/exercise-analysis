@@ -31,38 +31,53 @@ export function VolumeTreemapChart({ records }: Props) {
 
     return {
       tooltip: {
-        formatter: (info: { name: string; value: number }) =>
-          `<strong>${info.name}</strong><br/>Total Volume: ${formatWeightKgLb(Number(info.value || 0))}`,
+        formatter: (info: { name: string; value: number; treePathInfo?: { name: string }[] }) => {
+          const path = info.treePathInfo?.map((p) => p.name).join(' › ') ?? info.name
+          return `<strong>${path}</strong><br/>Total Volume: ${formatWeightKgLb(Number(info.value || 0))}`
+        },
       },
       series: [
         {
           type: 'treemap',
           roam: false,
-          nodeClick: false,
-          breadcrumb: { show: false },
+          nodeClick: 'zoomToNode',
+          breadcrumb: {
+            show: true,
+            bottom: 6,
+            height: 24,
+            itemStyle: { color: '#334155', textStyle: { color: '#fff', fontSize: 12 } },
+          },
           label: {
             show: true,
-            formatter: '{b}',
-            fontSize: 11,
+            formatter: (params: { name: string; value: number }) =>
+              `{name|${params.name}}\n{vol|${formatWeightKgLb(params.value)}}`,
+            rich: {
+              name: { fontSize: 12, fontWeight: 'bold', lineHeight: 18, color: '#fff' },
+              vol: { fontSize: 10, color: 'rgba(255,255,255,0.8)', lineHeight: 14 },
+            },
           },
           upperLabel: {
             show: true,
-            height: 22,
+            height: 26,
             color: '#fff',
             fontWeight: 'bold',
+            fontSize: 13,
+            formatter: (params: { name: string; value: number }) =>
+              `${params.name}  (${formatWeightKgLb(params.value)})`,
           },
           itemStyle: {
             borderColor: '#fff',
             borderWidth: 1.5,
-            gapWidth: 1.5,
+            gapWidth: 2,
           },
           levels: [
             {
-              itemStyle: { borderColor: '#334155', borderWidth: 3, gapWidth: 3 },
+              itemStyle: { borderColor: '#334155', borderWidth: 4, gapWidth: 4 },
+              upperLabel: { show: true },
             },
             {
-              colorSaturation: [0.35, 0.7],
-              itemStyle: { borderColorSaturation: 0.6, gapWidth: 1.5 },
+              colorSaturation: [0.35, 0.75],
+              itemStyle: { borderColorSaturation: 0.6, gapWidth: 2, borderWidth: 2 },
             },
           ],
           data,
@@ -76,11 +91,11 @@ export function VolumeTreemapChart({ records }: Props) {
       <CardHeader>
         <CardTitle>Lifetime Volume Treemap</CardTitle>
         <CardDescription>
-          Every exercise sized by total lifetime volume (lb) and grouped by movement pattern
+          Every exercise sized by total lifetime volume · grouped by movement pattern · click a group to drill in
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <ReactECharts option={option} style={{ height: 380 }} notMerge />
+        <ReactECharts option={option} style={{ height: 520 }} notMerge />
       </CardContent>
     </Card>
   )
