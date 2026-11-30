@@ -7,6 +7,18 @@ import { ExerciseProgressionChart } from '@/components/ExerciseProgressionChart'
 import { AllExercisesHeatmap } from '@/components/AllExercisesHeatmap'
 import { SingleExerciseHeatmap } from '@/components/SingleExerciseHeatmap'
 import { WorkoutBubbleChart } from '@/components/WorkoutBubbleChart'
+import { Estimated1RMChart } from '@/components/Estimated1RMChart'
+import { VolumeOverTimeChart } from '@/components/VolumeOverTimeChart'
+import { CalendarHeatmapChart } from '@/components/CalendarHeatmapChart'
+import { ExerciseDistributionChart } from '@/components/ExerciseDistributionChart'
+import { MovementRadarChart } from '@/components/MovementRadarChart'
+import { RepRangeChart } from '@/components/RepRangeChart'
+import { WeightRepsScatterChart } from '@/components/WeightRepsScatterChart'
+import { WeeklyConsistencyChart } from '@/components/WeeklyConsistencyChart'
+import { PRTimelineChart } from '@/components/PRTimelineChart'
+import { RelativeStrengthChart } from '@/components/RelativeStrengthChart'
+import { SetFatigueChart } from '@/components/SetFatigueChart'
+import { VolumeTreemapChart } from '@/components/VolumeTreemapChart'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Dumbbell, Calendar, Flame, Trophy, Table as TableIcon } from 'lucide-react'
@@ -126,6 +138,24 @@ export default function App() {
         <AllExercisesHeatmap records={normalizedRecords} />
         <SingleExerciseHeatmap records={normalizedRecords} />
         <WorkoutBubbleChart records={normalizedRecords} />
+
+        {/* Progression & Volume Analytics */}
+        <CalendarHeatmapChart records={normalizedRecords} />
+
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <Estimated1RMChart records={normalizedRecords} />
+          <VolumeOverTimeChart records={normalizedRecords} />
+          <PRTimelineChart records={normalizedRecords} />
+          <RelativeStrengthChart records={records} />
+          <WeightRepsScatterChart records={normalizedRecords} />
+          <SetFatigueChart records={normalizedRecords} />
+          <ExerciseDistributionChart records={normalizedRecords} />
+          <MovementRadarChart records={normalizedRecords} />
+          <RepRangeChart records={normalizedRecords} />
+          <WeeklyConsistencyChart records={normalizedRecords} />
+        </div>
+
+        <VolumeTreemapChart records={normalizedRecords} />
 
         {/* Data Table Section */}
         <Card>
