@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import rawData from '@/data/ershe 2026-11-20 172553.json'
 import type { ExerciseRecord } from '@/types/exercise'
 import { normalizeExerciseRecords } from '@/lib/dataNormalization'
@@ -24,7 +24,7 @@ import { MuscleGroupProgressionChart } from '@/components/MuscleGroupProgression
 import { MuscleGroupRadarChart } from '@/components/MuscleGroupRadarChart'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
-import { Dumbbell, Calendar, Flame, Trophy, Table as TableIcon, TrendingUp, Activity, Layers, LayoutGrid } from 'lucide-react'
+import { Dumbbell, Calendar, Flame, Trophy, Table as TableIcon, TrendingUp, Activity, Layers, LayoutGrid, Sun, Moon } from 'lucide-react'
 
 type TabId = 'overview' | 'strength' | 'muscles' | 'volume' | 'heatmaps'
 
@@ -38,6 +38,18 @@ const TABS: { id: TabId; label: string; icon: typeof LayoutGrid }[] = [
 
 export default function App() {
   const [activeTab, setActiveTab] = useState<TabId>('overview')
+  const [isDark, setIsDark] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false
+    const saved = localStorage.getItem('theme')
+    if (saved) return saved === 'dark'
+    return window.matchMedia('(prefers-color-scheme: dark)').matches
+  })
+
+  useEffect(() => {
+    document.documentElement.classList.toggle('dark', isDark)
+    localStorage.setItem('theme', isDark ? 'dark' : 'light')
+  }, [isDark])
+
   const records = rawData as ExerciseRecord[]
 
   // Compute normalized records adhering to NormalizedSetRecord interface
@@ -93,6 +105,14 @@ export default function App() {
             <Badge variant="secondary" className="px-3 py-1 text-xs">
               {stats.uniqueExercises} Unique Exercises
             </Badge>
+            <button
+              onClick={() => setIsDark((d) => !d)}
+              aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+              className="p-2 rounded-lg border border-border bg-card text-foreground hover:bg-muted transition-colors cursor-pointer"
+              title={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+            >
+              {isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+            </button>
           </div>
         </header>
 
