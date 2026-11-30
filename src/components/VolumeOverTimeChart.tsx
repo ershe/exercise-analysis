@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import ReactECharts from 'echarts-for-react'
 import type { NormalizedSetRecord } from '@/types/exercise'
+import { formatWeightKgLb } from '@/lib/chartUtils'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 
@@ -31,7 +32,7 @@ export function VolumeOverTimeChart({ records }: Props) {
     return {
       tooltip: {
         trigger: 'axis',
-        valueFormatter: (val: number) => `${val.toLocaleString()} lb`,
+        valueFormatter: (val: number) => formatWeightKgLb(val),
       },
       grid: { left: 65, right: 20, top: 20, bottom: 35 },
       xAxis: {

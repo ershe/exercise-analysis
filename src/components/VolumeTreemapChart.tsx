@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 import ReactECharts from 'echarts-for-react'
 import type { NormalizedSetRecord } from '@/types/exercise'
-import { classifyMovementPattern } from '@/lib/chartUtils'
+import { classifyMovementPattern, formatWeightKgLb } from '@/lib/chartUtils'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 
 interface Props {
@@ -32,7 +32,7 @@ export function VolumeTreemapChart({ records }: Props) {
     return {
       tooltip: {
         formatter: (info: { name: string; value: number }) =>
-          `<strong>${info.name}</strong><br/>Total Volume: ${Number(info.value || 0).toLocaleString()} lb`,
+          `<strong>${info.name}</strong><br/>Total Volume: ${formatWeightKgLb(Number(info.value || 0))}`,
       },
       series: [
         {

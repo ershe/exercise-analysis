@@ -1,5 +1,14 @@
 import type { ExerciseRecord, NormalizedSetRecord } from '@/types/exercise'
 
+export function lbToKg(lb: number): number {
+  return Math.round(lb * 0.45359237 * 10) / 10
+}
+
+export function formatWeightKgLb(lb: number, kg?: number): string {
+  const kgVal = kg !== undefined && kg > 0 ? Math.round(kg * 10) / 10 : lbToKg(lb)
+  return `${kgVal.toLocaleString()} kg (${Math.round(lb).toLocaleString()} lb)`
+}
+
 export function calculateEpley1RM(weightLb: number, reps: number): number {
   if (weightLb <= 0 || reps <= 0) return 0
   if (reps === 1) return weightLb

@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import rawData from '@/data/ershe 2026-11-20 172553.json'
 import type { ExerciseRecord } from '@/types/exercise'
 import { normalizeExerciseRecords } from '@/lib/dataNormalization'
@@ -19,11 +19,25 @@ import { PRTimelineChart } from '@/components/PRTimelineChart'
 import { RelativeStrengthChart } from '@/components/RelativeStrengthChart'
 import { SetFatigueChart } from '@/components/SetFatigueChart'
 import { VolumeTreemapChart } from '@/components/VolumeTreemapChart'
+import { MuscleGroupVolumeChart } from '@/components/MuscleGroupVolumeChart'
+import { MuscleGroupProgressionChart } from '@/components/MuscleGroupProgressionChart'
+import { MuscleGroupRadarChart } from '@/components/MuscleGroupRadarChart'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
-import { Dumbbell, Calendar, Flame, Trophy, Table as TableIcon } from 'lucide-react'
+import { Dumbbell, Calendar, Flame, Trophy, Table as TableIcon, TrendingUp, Activity, Layers, LayoutGrid } from 'lucide-react'
+
+type TabId = 'overview' | 'strength' | 'muscles' | 'volume' | 'heatmaps'
+
+const TABS: { id: TabId; label: string; icon: typeof LayoutGrid }[] = [
+  { id: 'overview', label: 'Overview', icon: LayoutGrid },
+  { id: 'strength', label: 'Strength & PRs', icon: TrendingUp },
+  { id: 'muscles', label: 'Muscle Groups', icon: Activity },
+  { id: 'volume', label: 'Volume & Fatigue', icon: Layers },
+  { id: 'heatmaps', label: 'Heatmaps & Data', icon: TableIcon },
+]
 
 export default function App() {
+  const [activeTab, setActiveTab] = useState<TabId>('overview')
   const records = rawData as ExerciseRecord[]
 
   // Compute normalized records adhering to NormalizedSetRecord interface
@@ -131,44 +145,96 @@ export default function App() {
           </Card>
         </div>
 
-        {/* Multi-Session Exercise Progression Overlay Chart */}
-        <ExerciseProgressionChart records={records} />
+        {/* Category Navigation */}
+        <nav className="flex flex-wrap gap-2 p-1.5 bg-card border border-border rounded-xl shadow-xs">
+          {TABS.map((tab) => {
+            const Icon = tab.icon
+            const isActive = activeTab === tab.id
+            return (
+              <button
+                key={tab.id}
+                onClick={() => setActiveTab(tab.id)}
+                className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-colors cursor-pointer ${
+                  isActive
+                    ? 'bg-primary text-primary-foreground shadow-xs'
+                    : 'text-muted-foreground hover:text-foreground hover:bg-muted'
+                }`}
+              >
+                <Icon className="h-4 w-4" />
+                {tab.label}
+              </button>
+            )
+          })}
+        </nav>
 
-        {/* Apache ECharts Heatmaps & Bubble Chart */}
-        <AllExercisesHeatmap records={normalizedRecords} />
-        <SingleExerciseHeatmap records={normalizedRecords} />
-        <WorkoutBubbleChart records={normalizedRecords} />
+        {/* Tab 1: Overview */}
+        {activeTab === 'overview' && (
+          <div className="space-y-6">
+            <CalendarHeatmapChart records={normalizedRecords} />
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <ExerciseDistributionChart records={normalizedRecords} />
+              <MovementRadarChart records={normalizedRecords} />
+              <WeeklyConsistencyChart records={normalizedRecords} />
+              <VolumeOverTimeChart records={normalizedRecords} />
+            </div>
+            <VolumeTreemapChart records={normalizedRecords} />
+          </div>
+        )}
 
-        {/* Progression & Volume Analytics */}
-        <CalendarHeatmapChart records={normalizedRecords} />
+        {/* Tab 2: Strength & PRs */}
+        {activeTab === 'strength' && (
+          <div className="space-y-6">
+            <ExerciseProgressionChart records={records} />
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <Estimated1RMChart records={normalizedRecords} />
+              <PRTimelineChart records={normalizedRecords} />
+              <RelativeStrengthChart records={records} />
+              <WeightRepsScatterChart records={normalizedRecords} />
+            </div>
+          </div>
+        )}
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <Estimated1RMChart records={normalizedRecords} />
-          <VolumeOverTimeChart records={normalizedRecords} />
-          <PRTimelineChart records={normalizedRecords} />
-          <RelativeStrengthChart records={records} />
-          <WeightRepsScatterChart records={normalizedRecords} />
-          <SetFatigueChart records={normalizedRecords} />
-          <ExerciseDistributionChart records={normalizedRecords} />
-          <MovementRadarChart records={normalizedRecords} />
-          <RepRangeChart records={normalizedRecords} />
-          <WeeklyConsistencyChart records={normalizedRecords} />
-        </div>
+        {/* Tab 3: Muscle Groups */}
+        {activeTab === 'muscles' && (
+          <div className="space-y-6">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <MuscleGroupVolumeChart records={normalizedRecords} />
+              <MuscleGroupRadarChart records={normalizedRecords} />
+            </div>
+            <MuscleGroupProgressionChart records={normalizedRecords} />
+          </div>
+        )}
 
-        <VolumeTreemapChart records={normalizedRecords} />
+        {/* Tab 4: Volume & Fatigue */}
+        {activeTab === 'volume' && (
+          <div className="space-y-6">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <VolumeOverTimeChart records={normalizedRecords} />
+              <RepRangeChart records={normalizedRecords} />
+              <SetFatigueChart records={normalizedRecords} />
+            </div>
+            <WorkoutBubbleChart records={normalizedRecords} />
+          </div>
+        )}
 
-        {/* Data Table Section */}
-        <Card>
-          <CardHeader>
-            <CardTitle>Exercise Records</CardTitle>
-            <CardDescription>
-              Browse, filter by exercise, sort columns, or search specific workout dates.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <ExerciseTable data={records} />
-          </CardContent>
-        </Card>
+        {/* Tab 5: Heatmaps & Data */}
+        {activeTab === 'heatmaps' && (
+          <div className="space-y-6">
+            <AllExercisesHeatmap records={normalizedRecords} />
+            <SingleExerciseHeatmap records={normalizedRecords} />
+            <Card>
+              <CardHeader>
+                <CardTitle>Exercise Records</CardTitle>
+                <CardDescription>
+                  Browse, filter by exercise, sort columns, or search specific workout dates.
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <ExerciseTable data={records} />
+              </CardContent>
+            </Card>
+          </div>
+        )}
       </div>
     </div>
   )

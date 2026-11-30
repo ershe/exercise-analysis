@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import ReactECharts from 'echarts-for-react'
 import type { NormalizedSetRecord } from '@/types/exercise'
+import { formatWeightKgLb } from '@/lib/chartUtils'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 
@@ -31,8 +32,8 @@ export function ExerciseDistributionChart({ records }: Props) {
       tooltip: {
         trigger: 'item',
         formatter: (params: { name: string; value: number; percent: number }) =>
-          `<strong>${params.name}</strong><br/>${params.value.toLocaleString()} ${
-            metric === 'sets' ? 'sets' : 'lb'
+          `<strong>${params.name}</strong><br/>${
+            metric === 'sets' ? `${params.value.toLocaleString()} sets` : formatWeightKgLb(params.value)
           } (${params.percent}%)`,
       },
       legend: {

@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import ReactECharts from 'echarts-for-react'
 import type { NormalizedSetRecord } from '@/types/exercise'
-import { calculateEpley1RM, getSortedExercises } from '@/lib/chartUtils'
+import { calculateEpley1RM, formatWeightKgLb, getSortedExercises } from '@/lib/chartUtils'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 
 interface Props {
@@ -51,8 +51,8 @@ export function Estimated1RMChart({ records }: Props) {
           return `
             <div style="font-size:12px;">
               <strong>${dates[idx]}</strong><br/>
-              Est. 1RM: <b>${values[idx]} lb</b><br/>
-              3-Session Avg: <b>${movingAvg[idx]} lb</b><br/>
+              Est. 1RM: <b>${formatWeightKgLb(values[idx])}</b><br/>
+              3-Session Avg: <b>${formatWeightKgLb(movingAvg[idx])}</b><br/>
               Best Set: ${bestSets[idx]}
             </div>
           `

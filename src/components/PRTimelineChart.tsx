@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import ReactECharts from 'echarts-for-react'
 import type { NormalizedSetRecord } from '@/types/exercise'
-import { getSortedExercises } from '@/lib/chartUtils'
+import { formatWeightKgLb, getSortedExercises } from '@/lib/chartUtils'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 
 interface Props {
@@ -33,7 +33,7 @@ export function PRTimelineChart({ records }: Props) {
         formatter: (params: Array<{ dataIndex: number }>) => {
           if (!params.length) return ''
           const ev = prEvents[params[0].dataIndex]
-          return `<strong>New PR: ${ev.weight} lb</strong><br/>Date: ${ev.date}<br/>Reps: ${ev.reps}`
+          return `<strong>New PR: ${formatWeightKgLb(ev.weight)}</strong><br/>Date: ${ev.date}<br/>Reps: ${ev.reps}`
         },
       },
       grid: { left: 50, right: 25, top: 25, bottom: 35 },

@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import ReactECharts from 'echarts-for-react'
 import type { NormalizedSetRecord } from '@/types/exercise'
-import { getSortedExercises } from '@/lib/chartUtils'
+import { formatWeightKgLb, getSortedExercises } from '@/lib/chartUtils'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 
 interface Props {
@@ -30,7 +30,7 @@ export function WeightRepsScatterChart({ records }: Props) {
       tooltip: {
         formatter: (params: { value: [number, number, number, string] }) => {
           const [reps, weight, , date] = params.value
-          return `<strong>${date}</strong><br/>Weight: ${weight} lb<br/>Reps: ${reps}`
+          return `<strong>${date}</strong><br/>Weight: ${formatWeightKgLb(weight)}<br/>Reps: ${reps}`
         },
       },
       visualMap: {

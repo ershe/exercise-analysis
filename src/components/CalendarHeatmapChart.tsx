@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import ReactECharts from 'echarts-for-react'
 import type { NormalizedSetRecord } from '@/types/exercise'
+import { formatWeightKgLb } from '@/lib/chartUtils'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 
 interface Props {
@@ -36,12 +37,14 @@ export function CalendarHeatmapChart({ records }: Props) {
       tooltip: {
         formatter: (params: { value: [string, number, number] }) => {
           const [date, sets, vol] = params.value
-          return `<strong>${date}</strong><br/>Sets: ${sets}<br/>Volume: ${vol.toLocaleString()} lb`
+          return `<strong>${date}</strong><br/>Sets: ${sets}<br/>Volume: ${formatWeightKgLb(vol)}`
         },
       },
       visualMap: {
         min: 0,
         max: maxSets,
+        dimension: 1,
+        splitNumber: 5,
         type: 'piecewise',
         orient: 'horizontal',
         left: 'center',
