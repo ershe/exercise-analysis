@@ -1,4 +1,4 @@
-import { memo, useCallback, useEffect, useMemo, useState } from 'react'
+import { memo, useEffect, useMemo, useState } from 'react'
 import rawData from '@/data/ershe 2026-11-20 172553.json'
 import type { ExerciseRecord, NormalizedSetRecord } from '@/types/exercise'
 import { normalizeExerciseRecords } from '@/lib/dataNormalization'
@@ -184,32 +184,8 @@ const HeatmapsPanel = memo(function HeatmapsPanel({
 
 export default function App() {
   const [activeTab, setActiveTab] = useState<TabId>('overview')
-  const [visitedTabs, setVisitedTabs] = useState<ReadonlySet<TabId>>(
-    () => new Set<TabId>(['overview']),
-  )
   const [isNavCollapsed, setIsNavCollapsed] = useState<boolean>(false)
   const [isMobileNavOpen, setIsMobileNavOpen] = useState<boolean>(false)
-
-  const handleSelectTab = useCallback(
-    (tabId: TabId) => {
-      const isAlreadyVisited = visitedTabs.has(tabId)
-      setActiveTab(tabId)
-
-      if (!isAlreadyVisited) {
-        setVisitedTabs((prev) => {
-          if (prev.has(tabId)) return prev
-          const next = new Set(prev)
-          next.add(tabId)
-          return next
-        })
-      } else if (typeof window !== 'undefined') {
-        requestAnimationFrame(() => {
-          window.dispatchEvent(new Event('resize'))
-        })
-      }
-    },
-    [visitedTabs],
-  )
   const [isDark, setIsDark] = useState<boolean>(() => {
     if (typeof window === 'undefined') return false
     const saved = localStorage.getItem('theme')
@@ -259,7 +235,7 @@ export default function App() {
       <DashboardNav
         items={TABS}
         activeItemId={activeTab}
-        onSelectItem={handleSelectTab}
+        onSelectItem={setActiveTab}
         isCollapsed={isNavCollapsed}
         onToggleCollapse={() => setIsNavCollapsed((prev) => !prev)}
         isMobileOpen={isMobileNavOpen}
@@ -357,38 +333,28 @@ export default function App() {
         </div>
 
         {/* Tab 1: Overview */}
-        {visitedTabs.has('overview') && (
-          <section className={activeTab === 'overview' ? undefined : 'hidden'} aria-hidden={activeTab !== 'overview'}>
-            <OverviewPanel normalizedRecords={normalizedRecords} />
-          </section>
+        {activeTab === 'overview' && (
+          <OverviewPanel normalizedRecords={normalizedRecords} />
         )}
 
         {/* Tab 2: Strength & PRs */}
-        {visitedTabs.has('strength') && (
-          <section className={activeTab === 'strength' ? undefined : 'hidden'} aria-hidden={activeTab !== 'strength'}>
-            <StrengthPanel records={records} normalizedRecords={normalizedRecords} />
-          </section>
+        {activeTab === 'strength' && (
+          <StrengthPanel records={records} normalizedRecords={normalizedRecords} />
         )}
 
         {/* Tab 3: Muscle Groups */}
-        {visitedTabs.has('muscles') && (
-          <section className={activeTab === 'muscles' ? undefined : 'hidden'} aria-hidden={activeTab !== 'muscles'}>
-            <MusclesPanel normalizedRecords={normalizedRecords} />
-          </section>
+        {activeTab === 'muscles' && (
+          <MusclesPanel normalizedRecords={normalizedRecords} />
         )}
 
         {/* Tab 4: Volume & Fatigue */}
-        {visitedTabs.has('volume') && (
-          <section className={activeTab === 'volume' ? undefined : 'hidden'} aria-hidden={activeTab !== 'volume'}>
-            <VolumePanel normalizedRecords={normalizedRecords} isDark={isDark} />
-          </section>
+        {activeTab === 'volume' && (
+          <VolumePanel normalizedRecords={normalizedRecords} isDark={isDark} />
         )}
 
         {/* Tab 5: Heatmaps & Data */}
-        {visitedTabs.has('heatmaps') && (
-          <section className={activeTab === 'heatmaps' ? undefined : 'hidden'} aria-hidden={activeTab !== 'heatmaps'}>
-            <HeatmapsPanel records={records} normalizedRecords={normalizedRecords} isDark={isDark} />
-          </section>
+        {activeTab === 'heatmaps' && (
+          <HeatmapsPanel records={records} normalizedRecords={normalizedRecords} isDark={isDark} />
         )}
         </div>
       </main>
