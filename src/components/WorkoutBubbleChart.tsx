@@ -12,11 +12,12 @@ import {
 
 interface WorkoutBubbleChartProps {
   records: NormalizedSetRecord[]
+  isDark?: boolean
 }
 
 type BubbleMode = 'all' | 'single'
 
-export function WorkoutBubbleChart({ records }: WorkoutBubbleChartProps) {
+export function WorkoutBubbleChart({ records, isDark: isDarkProp }: WorkoutBubbleChartProps) {
   const [mode, setMode] = useState<BubbleMode>('all')
   const [exerciseCount, setExerciseCount] = useState<number>(15)
 
@@ -37,9 +38,10 @@ export function WorkoutBubbleChart({ records }: WorkoutBubbleChartProps) {
   const currentExercise = selectedExercise || exerciseList[0]?.name || ''
 
   const isDark = useMemo(() => {
+    if (isDarkProp !== undefined) return isDarkProp
     if (typeof window === 'undefined') return false
     return document.documentElement.classList.contains('dark')
-  }, [])
+  }, [isDarkProp])
 
   const option = useMemo(() => {
     if (mode === 'all') {

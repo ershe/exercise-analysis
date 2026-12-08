@@ -12,9 +12,10 @@ import {
 
 interface SingleExerciseHeatmapProps {
   records: NormalizedSetRecord[]
+  isDark?: boolean
 }
 
-export function SingleExerciseHeatmap({ records }: SingleExerciseHeatmapProps) {
+export function SingleExerciseHeatmap({ records, isDark: isDarkProp }: SingleExerciseHeatmapProps) {
   // Rank exercises by set counts
   const exerciseList = useMemo(() => {
     const counts = new Map<string, number>()
@@ -32,9 +33,10 @@ export function SingleExerciseHeatmap({ records }: SingleExerciseHeatmapProps) {
   const [metric, setMetric] = useState<SingleExerciseMetric>('weight')
 
   const isDark = useMemo(() => {
+    if (isDarkProp !== undefined) return isDarkProp
     if (typeof window === 'undefined') return false
     return document.documentElement.classList.contains('dark')
-  }, [])
+  }, [isDarkProp])
 
   const currentExercise = selectedExercise || exerciseList[0]?.name || ''
 

@@ -12,17 +12,18 @@ import {
 
 interface AllExercisesHeatmapProps {
   records: NormalizedSetRecord[]
+  isDark?: boolean
 }
 
-export function AllExercisesHeatmap({ records }: AllExercisesHeatmapProps) {
+export function AllExercisesHeatmap({ records, isDark: isDarkProp }: AllExercisesHeatmapProps) {
   const [metric, setMetric] = useState<HeatmapMetric>('volume')
   const [exerciseCount, setExerciseCount] = useState<number>(20)
 
-  // Detect dark mode if html has class 'dark'
   const isDark = useMemo(() => {
+    if (isDarkProp !== undefined) return isDarkProp
     if (typeof window === 'undefined') return false
     return document.documentElement.classList.contains('dark')
-  }, [])
+  }, [isDarkProp])
 
   const option = useMemo(() => {
     return buildOverviewHeatmapOption(records, metric, isDark, exerciseCount)
